@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Wildlife Wonders Gallery</title>
+  <style>
+    /* Reset and Base Styles */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #000000, #0a192f, #0f2027);
+      color: #f1f1f1;
+      text-align: center;
+      min-height: 100vh;
+      padding: 40px 20px;
+      line-height: 1.7;
+      transition: background 0.4s ease;
+    }
+
+    h1 {
+      font-size: 3em;
+      font-weight: 900;
+      margin-bottom: 1em;
+      color: #00f2fe;
+      text-shadow: 0 0 20px #00f2fe, 0 0 40px #00c3ff;
+      letter-spacing: 2px;
+    }
+
+    h2 {
+      font-size: 1.6em;
+      font-weight: 600;
+      margin: 0.8em 0;
+      color: #00ffaa;
+      text-shadow: 0 0 12px #00ffaa;
+    }
+
+    p {
+      margin-bottom: 2.5em;
+      color: #b3e5fc;
+      font-size: 1.2rem;
+      max-width: 700px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Filter Buttons */
+    .filters {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 50px;
+    }
+
+    .filters button {
+      background: linear-gradient(90deg, #00f2fe, #00ffaa);
+      color: #000;
+      border: none;
+      padding: 12px 26px;
+      border-radius: 30px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 18px rgba(0, 242, 254, 0.4);
+    }
+
+    .filters button:hover,
+    .filters button.active {
+      transform: translateY(-3px) scale(1.05);
+      background: linear-gradient(90deg, #00ffaa, #00f2fe);
+      box-shadow: 0 6px 25px rgba(0, 242, 254, 0.6);
+    }
+
+    /* Gallery Grid */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 35px;
+      padding: 0 15px;
+    }
+
+    /* Individual Image Card */
+    .image {
+      position: relative;
+      background: rgba(10, 25, 47, 0.6);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 0 20px rgba(0, 242, 254, 0.3);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .image:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 0 30px rgba(0, 242, 254, 0.6);
+    }
+
+    .image img {
+      width: 100%;
+      height: 240px;
+      object-fit: cover;
+      border-bottom: 2px solid #00f2fe;
+      transition: transform 0.3s ease;
+    }
+
+    .image:hover img {
+      transform: scale(1.07);
+    }
+
+    .caption {
+      padding: 18px 20px;
+      text-align: left;
+      background: rgba(0, 255, 255, 0.05);
+      border-bottom-left-radius: 16px;
+      border-bottom-right-radius: 16px;
+    }
+
+    .caption h3 {
+      margin: 0 0 10px;
+      font-size: 1.4rem;
+      color: #00ffaa;
+      text-shadow: 0 0 12px #00ffaa;
+    }
+
+    .caption p {
+      font-size: 1rem;
+      color: #b2ebf2;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.95);
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      padding: 20px;
+    }
+
+    .lightbox-img {
+      max-width: 95%;
+      max-height: 85%;
+      border: 4px solid #00f2fe;
+      border-radius: 14px;
+      box-shadow: 0 0 25px rgba(0, 242, 254, 0.6);
+    }
+
+    .lightbox.show {
+      display: flex;
+    }
+
+    .close {
+      position: absolute;
+      top: 30px;
+      right: 40px;
+      font-size: 3rem;
+      color: #00f2fe;
+      cursor: pointer;
+      z-index: 1000;
+      text-shadow: 0 0 15px #00c3ff;
+    }
+
+    .nav {
+      position: absolute;
+      top: 50%;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      transform: translateY(-50%);
+      padding: 0 40px;
+    }
+
+    .nav span {
+      font-size: 3rem;
+      color: #00f2fe;
+      cursor: pointer;
+      user-select: none;
+      transition: color 0.3s ease;
+      text-shadow: 0 0 15px #00c3ff;
+    }
+
+    .nav span:hover {
+      color: #00ffaa;
+    }
+
+    /* Responsive Text */
+    @media (max-width: 600px) {
+      h1 {
+        font-size: 2.2rem;
+      }
+
+      .caption h3 {
+        font-size: 1.2rem;
+      }
+
+      .caption p {
+        font-size: 0.95rem;
+      }
+
+      .filters button {
+        font-size: 0.9rem;
+        padding: 10px 18px;
+      }
+    }
+    .back-btn {
+      position: fixed;
+      top: 15px;
+      left: 15px;
+      background: rgba(0, 242, 254, 0.1);
+      border: 1px solid #00f2fe;
+      color: #00f2fe;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      text-shadow: 0 0 5px #00f2fe;
+      transition: 0.3s;
+    }
+    .back-btn:hover {
+      background: rgba(0, 242, 254, 0.2);
+      box-shadow: 0 0 10px #00f2fe;
+    }
+  </style>
+</head>
+<body>
+
+  <a href="mywork.html"><button class="back-btn">⟵ Back</button></a>
+
+  <h1>Task 5: Image Gallery</h1>
+  <p>Explore rare animals, exotic birds, and rare fishes from around the world.</p>
+
+  <div class="filters">
+    <button data-filter="all" class="active">All</button>
+    <button data-filter="animals">Rare Animals</button>
+    <button data-filter="birds">Exotic Birds</button>
+    <button data-filter="fish">Rare Fishes</button>
+  </div>
+
+  <!-- Rare Animals Section -->
+  <h2>Rare Animal: Okapi</h2>
+  <div class="gallery">
+    <div class="image animals">
+      <img src="https://media.istockphoto.com/id/2155225033/photo/okapi.jpg?s=612x612&w=0&k=20&c=tkAGahrFbD22DxlPLd5JeqUY3TtReK-GovE40wKc37k=" alt="Okapi">
+    </div>
+    <div class="image animals">
+      <img src="https://media.istockphoto.com/id/528306234/photo/okapi.jpg?s=612x612&w=0&k=20&c=WQPa9A_NvucIwIyKE1J0BSNrInJC8Michq0jrupVevk=" alt="Okapi">
+    </div>
+    <div class="image animals">
+      <img src="https://media.istockphoto.com/id/949331456/photo/closeup-of-an-okapi-licking-its-face.jpg?s=612x612&w=0&k=20&c=0BpIkl79S3mDjGHmfhiZYV2isz70pRolkEbV9bP80OA=" alt="Okapi">
+    </div>
+  </div>
+  <p class="detail">The Okapi, often referred to as the forest giraffe, is a shy and elusive animal native to the dense rainforests of the Democratic Republic of Congo...</p>
+
+  <h2>Rare Animal: Saola</h2>
+  <div class="gallery">
+    <div class="image animals">
+      <img src="https://media.istockphoto.com/id/1389820908/photo/a-large-male-eland.jpg?s=612x612&w=0&k=20&c=3ZGJVgDHd4w09M031iMQjoIbh4qFfx1Il9Z3N3P4bao=" alt="Saola">
+    </div>
+    <div class="image animals">
+      <img src="https://media.istockphoto.com/id/640302832/photo/oryx-deer-african-animal.jpg?s=612x612&w=0&k=20&c=cmrxId5ttTH2d_fYDqmj4A-rurwBBSN7YsEQSO1F48U=" alt="Saola">
+    </div>
+    <div class="image animals">
+      <img src="https://media.istockphoto.com/id/1461007315/photo/fat-deer-in-the-sunny-garden-grass-with-shadows-with-tress.jpg?s=612x612&w=0&k=20&c=q7ZFS8E9RbMB8zcj9lb8RbTOTvWI6G1JjNEzFuXJy5w=" alt="Saola">
+    </div>
+  </div>
+  <p class="detail">The Saola, or "Asian Unicorn," is one of the rarest mammals on Earth, found only in the Annamite Mountains of Laos and Vietnam...</p>
+
+  <h2>Rare Animal: Aye-Aye</h2>
+  <div class="gallery">
+    <div class="image animals">
+      <img src="https://media.istockphoto.com/id/475481110/photo/aye-aye-close-up.jpg?s=612x612&w=0&k=20&c=hembgnv_aGBYGmD4JNM1NxhxTiQRXyFYhU21yuwwV_8=" alt="Aye-Aye">
+    </div>
+    <div class="image animals">
+      <img src="https://media.istockphoto.com/id/1475132535/photo/the-cute-and-funny-ring-tailed-lemur.jpg?s=612x612&w=0&k=20&c=Qk11OrWcZ_dNDkZWhiADyZYdT9OjONzBZW-OzzFX61w=" alt="Aye-Aye">
+    </div>
+    <div class="image animals">
+      <img src="https://media.istockphoto.com/id/1475133327/photo/the-cute-and-funny-ring-tailed-lemur.jpg?s=612x612&w=0&k=20&c=6a15bQLjh9Qz1fvsfe-6GsXINzOszRcB-nXSgOkbJ6o=" alt="Aye-Aye">
+    </div>
+  </div>
+  <p class="detail">The Aye-Aye is a type of lemur native to Madagascar. It uses its thin, elongated middle finger to extract insects from tree bark...</p>
+
+  <h2>Rare Animal: Pangolin</h2>
+  <div class="gallery">
+    <div class="image animals">
+      <img src="https://media.istockphoto.com/id/183527731/photo/close-up-of-a-pangolin-in-its-natural-habitat.jpg?s=612x612&w=0&k=20&c=NlZPJeCHkWTf-xVJVYt2QiZKiDgV9CeibFbnR0IaYLI=" alt="Pangolin">
+    </div>
+    <div class="image animals">
+      <img src="https://media.istockphoto.com/id/2204316929/photo/full-length-view-of-a-pangolin-walking-on-a-white-background.jpg?s=612x612&w=0&k=20&c=CWzMETWtME6yiXkeNKRx-cy1oF5t6xYIEPxIsAjxcKE=" alt="Pangolin">
+    </div>
+    <div class="image animals">
+      <img src="https://media.istockphoto.com/id/2168976282/photo/101-smuggled-pangolins-were-secured-at-the-riau-natural-resources-conservation-agency.jpg?s=612x612&w=0&k=20&c=6eEunFu1B-akr43G5yo0opI7V0y4t4wcFFI7PXQC9Fg=" alt="Pangolin">
+    </div>
+  </div>
+  <p class="detail">Pangolins are unique mammals covered in protective keratin scales. Found in Asia and Africa, they are sadly the most trafficked mammals in the world...</p>
+
+  <h2>Rare Animal: Dhole</h2>
+  <div class="gallery">
+    <div class="image animals">
+      <img src="https://media.istockphoto.com/id/1424883149/photo/portrait-of-dhole.jpg?s=612x612&w=0&k=20&c=RU1eCwemEBqoRjFEm_CGcupDLoU3-9X7WjuEgB9q7Bc=" alt="Dhole">
+    </div>
+    <div class="image animals">
+      <img src="https://media.istockphoto.com/id/1452716866/photo/dhole-playing-in-field.jpg?s=612x612&w=0&k=20&c=5LDhvZ0bOrLFYve19nSWbhbO985HMT9dmBtSAJy1v8Q=" alt="Dhole">
+    </div>
+    <div class="image animals">
+      <img src="https://media.istockphoto.com/id/924931208/photo/red-wolf-eating.jpg?s=612x612&w=0&k=20&c=565Ifj2mk4gezllUAyYQsCKmJ9N_RrT7P4aC4LK0lOM=" alt="Dhole">
+    </div>
+  </div>
+  <p class="detail">The Dhole, or Asiatic Wild Dog, is a highly social and skilled pack hunter found in Southeast Asia. It's listed as endangered due to habitat loss...</p>
+
+  <!-- Birds Section -->
+  <h2>Exotic Bird: Resplendent Quetzal</h2>
+  <div class="gallery">
+    <div class="image birds">
+      <img src="https://media.istockphoto.com/id/1433616143/photo/resplendent-quetzal.jpg?s=612x612&w=0&k=20&c=aLhD2or4GdouKE4Wd8khWfCsTWKzqSFnfDGdET2CdWk=" alt="Resplendent Quetzal">
+    </div>
+    <div class="image birds">
+      <img src="https://media.istockphoto.com/id/2138142469/photo/resplendent-quetzal-in-costa-rica.jpg?s=612x612&w=0&k=20&c=MzCVtL-K3iS1KYNMN1VBDm5Q0iY6S1VvMdTGsbi71fI=" alt="Resplendent Quetzal">
+    </div>
+    <div class="image birds">
+      <img src="https://media.istockphoto.com/id/2215073693/photo/resplendent-quetzal-in-costa-rica.jpg?s=612x612&w=0&k=20&c=ZEdL1pgwrIU7Lx1l4yHilLd8wvkYiRqlC6Uac7CNDM0=" alt="Resplendent Quetzal">
+    </div>
+  </div>
+  <p class="detail">The Resplendent Quetzal is celebrated for its vibrant colors and long tail feathers, found in the cloud forests of Central America...</p>
+
+  <h2>Exotic Bird: Shoebill</h2>
+  <div class="gallery">
+    <div class="image birds">
+      <img src="https://media.istockphoto.com/id/2206871256/photo/shoebill-stork-at-lake-natron.jpg?s=612x612&w=0&k=20&c=Wx3hH134UP93kxGUImIYGwRYrBDpgr-VH5ms-lNC6ko=" alt="Shoebill">
+    </div>
+    <div class="image birds">
+      <img src="https://media.istockphoto.com/id/183877533/photo/shoebill.jpg?s=612x612&w=0&k=20&c=x2fdHeimcC8m_01lvLXhrAxxHKj0diTEadi6Y1a-K28=" alt="Shoebill">
+    </div>
+    <div class="image birds">
+      <img src="https://media.istockphoto.com/id/1483132474/photo/shoebilled-stork-on-nest.jpg?s=612x612&w=0&k=20&c=PN3vdTawi0EzsBRnWXwtQzNkeE2PoYu9xdkDsgOi_tQ=" alt="Shoebill">
+    </div>
+  </div>
+  <p class="detail">Shoebills are large stork-like birds found in East Africa. They are known for their massive shoe-shaped bills and prehistoric look...</p>
+
+  <h2>Exotic Bird: Kakapo</h2>
+  <div class="gallery">
+    <div class="image birds">
+      <img src="https://media.istockphoto.com/id/1376440536/photo/kea.jpg?s=612x612&w=0&k=20&c=N0bL8CJhX3i0jzxEoaUvFEd7EQ8MMAPsKAlHv8oSKH8=" alt="Kakapo">
+    </div>
+    <div class="image birds">
+      <img src="https://media.istockphoto.com/id/2151946430/photo/parrot-on-the-blackboard.jpg?s=612x612&w=0&k=20&c=OakDKbjys34tuTOAIFiQmdc4UiluTEiGaOE5_OvfCTA=" alt="Kakapo">
+    </div>
+    <div class="image birds">
+      <img src="https://media.istockphoto.com/id/1287133768/photo/kakapo.jpg?s=612x612&w=0&k=20&c=G7sl-OCp_TWRkZI8NglYpR138QB6iujBj_neA4g2X9A=" alt="Kakapo">
+    </div>
+  </div>
+  <p class="detail">The Kakapo is a nocturnal, flightless parrot native to New Zealand. It is critically endangered with fewer than 250 individuals alive today...</p>
+
+  <h2>Exotic Bird: Harpy Eagle</h2>
+  <div class="gallery">
+    <div class="image birds">
+      <img src="https://media.istockphoto.com/id/2162394863/photo/harpy-eagle.jpg?s=612x612&w=0&k=20&c=68zZqLVlMjm8HxkdfcXcDS7yHgXYmbBTDDCbgkSEpVI=" alt="Harpy Eagle">
+    </div>
+    <div class="image birds">
+      <img src="https://media.istockphoto.com/id/1800408911/photo/harpy-eagle.jpg?s=612x612&w=0&k=20&c=_8T3g4Uujcd6kx8CSiXBwmil4ROErV4rSoXIu3DnXTU=" alt="Harpy Eagle">
+    </div>
+    <div class="image birds">
+      <img src="https://media.istockphoto.com/id/1968509652/photo/harpy-eagle-bird-of-prey.jpg?s=612x612&w=0&k=20&c=-oyIom6lYXzx6w6U1g5oJopoNdXePQP9YP0Tf6YXcdI=" alt="Harpy Eagle">
+    </div>
+  </div>
+  <p class="detail">The Harpy Eagle is one of the largest and most powerful eagles, native to Central and South American rainforests...</p>
+
+  <h2>Exotic Bird: Secretary Bird</h2>
+  <div class="gallery">
+    <div class="image birds">
+      <img src="https://media.istockphoto.com/id/1165176418/photo/close-up-of-secretary-bird-flying-through-a-dry-field.jpg?s=612x612&w=0&k=20&c=HIkp4ZFYYpK0A0zb9KJ0bzZ15YPpd8LOorlZK0jI9Pc=" alt="Secretary Bird">
+    </div>
+    <div class="image birds">
+      <img src="https://media.istockphoto.com/id/917636168/photo/secretary-bird.jpg?s=612x612&w=0&k=20&c=-ev0KeSGlhM-zly7taMeHabtQ4j-N-7oRrivVLcHdZU=" alt="Secretary Bird">
+    </div>
+    <div class="image birds">
+      <img src="https://media.istockphoto.com/id/153483330/photo/secretary-bird-portrait.jpg?s=612x612&w=0&k=20&c=K8_GXJ_JdUOu3UgEFDtfj1Y-9RUR3gDHx4VpKm8Rq_8=" alt="Secretary Bird">
+    </div>
+  </div>
+  <p class="detail">The Secretary Bird is a tall, crane-like bird of prey found in Africa. It is famous for its long legs and unique way of hunting snakes...</p>
+
+  <!-- Fish Section -->
+  <h2>Rare Fish: Mandarinfish</h2>
+  <div class="gallery">
+    <div class="image fish">
+      <img src="https://media.istockphoto.com/id/493867606/photo/mandarinfish.jpg?s=612x612&w=0&k=20&c=8L6kYqkvm5TAq6WDCo-0wdZtPry8YpFjsYBhdJ6zDHQ=" alt="Mandarinfish">
+    </div>
+    <div class="image fish">
+      <img src="https://media.istockphoto.com/id/2149602960/photo/mandarinfish-or-mandarin-dragonet.jpg?s=612x612&w=0&k=20&c=i3ZTw0136oYdznktBAcyjSN0vWEKMB_-wgn0hTtbQRk=" alt="Mandarinfish">
+    </div>
+    <div class="image fish">
+      <img src="https://media.istockphoto.com/id/1210783486/photo/mandarin-dragonet.jpg?s=612x612&w=0&k=20&c=ISnBLEZQzEPaVbXeZYcx1NrUVwg3FeNqTBuRlnvqSjg=" alt="Mandarinfish">
+    </div>
+  </div>
+  <p class="detail">Mandarinfish are known for their stunning coloration and peaceful nature. They inhabit the warm Pacific Ocean reefs...</p>
+
+  <h2>Rare Fish: Leafy Seadragon</h2>
+  <div class="gallery">
+    <div class="image fish">
+      <img src="https://media.istockphoto.com/id/1793484299/photo/leafy-seadragon-phycodurus-eques-from-western-australia.jpg?s=612x612&w=0&k=20&c=V7jPLCkpQoZ46U3RcWpArnJoDUF-xuSMtWXHM6V4-H0=" alt="Leafy Seadragon">
+    </div>
+    <div class="image fish">
+      <img src="https://media.istockphoto.com/id/139706613/photo/leafy-sea-dragon.jpg?s=612x612&w=0&k=20&c=qt9QDEuDTu5PK4ZKZ6okbJiExFO0JPFJOvPf8aVkkis=" alt="Leafy Seadragon">
+    </div>
+    <div class="image fish">
+      <img src="https://media.istockphoto.com/id/490851649/photo/seadragon.jpg?s=612x612&w=0&k=20&c=B6iptOexVKplYwUvrR9jdIWYMFCRFVK_Jqsk6G45G1o=" alt="Leafy Seadragon">
+    </div>
+  </div>
+  <p class="detail">Leafy Seadragons are masters of camouflage, blending in perfectly with seaweed and kelp in Australian waters...</p>
+
+  <h2>Rare Fish: Lionfish</h2>
+  <div class="gallery">
+    <div class="image fish">
+      <img src="https://media.istockphoto.com/id/97878438/photo/colorful-lionfish-close-up-picture.jpg?s=612x612&w=0&k=20&c=IXRiV_8JFDQFvPnY33tzND6r6z3gXqY4_yHch5pXDLI=" alt="Lionfish">
+    </div>
+    <div class="image fish">
+      <img src="https://media.istockphoto.com/id/2028583240/photo/lionfish.jpg?s=612x612&w=0&k=20&c=POx1EzC51Mxd8bz2PEwQkAr1fS4gAFqr_htrZnJUJIc=" alt="Lionfish">
+    </div>
+    <div class="image fish">
+      <img src="https://media.istockphoto.com/id/495243676/photo/yawning-lionfish.jpg?s=612x612&w=0&k=20&c=KT99wyNjYi3gIP-Giq10UMYyJJkw-uU8U7mxK91ypts=" alt="Lionfish">
+    </div>
+  </div>
+  <p class="detail">Lionfish are venomous fish with striking stripes and long, flowing fins. Though beautiful, they are invasive in many areas...</p>
+
+  <h2>Rare Fish: Archerfish</h2>
+  <div class="gallery">
+    <div class="image fish">
+      <img src="https://media.istockphoto.com/id/2225350902/photo/school-of-banded-archerfish-close-up-view.jpg?s=612x612&w=0&k=20&c=Q7d0fin0Hxn9OYzNZESOoWMLarZDuqf6_kKfe-z1Pno=" alt="Archerfish">
+    </div>
+    <div class="image fish">
+      <img src="https://media.istockphoto.com/id/1323390283/photo/archerfish-in-the-deep-transparent-water.jpg?s=612x612&w=0&k=20&c=I94KrYnQBVQTo4kbRg_dgWXLFoUix-x3bpwcLOKGyNc=" alt="Archerfish">
+    </div>
+    <div class="image fish">
+      <img src="https://media.istockphoto.com/id/1354714201/photo/spotfin-archerfish.jpg?s=612x612&w=0&k=20&c=1ce9_odojUe-qIp0YgloeBnMie7cohOf8o2WHSGl1QQ=" alt="Archerfish">
+    </div>
+  </div>
+  <p class="detail">Archerfish are known for their incredible accuracy in shooting jets of water to knock down insects from above the water surface...</p>
+
+  <h2>Rare Fish: Blobfish</h2>
+  <div class="gallery">
+    <div class="image fish">
+      <img src="https://media.istockphoto.com/id/1217762012/photo/beautiful-suckerfish-remora.jpg?s=612x612&w=0&k=20&c=2II_Q621GDI0yGwaWpXlpPXrxo1dV9dtdFDtGKdnMRU=" alt="Blobfish">
+    </div>
+    <div class="image fish">
+      <img src="https://media.istockphoto.com/id/533840854/photo/smiling-fish.jpg?s=612x612&w=0&k=20&c=9xMHkGkHQfAZ4e1yLpssl1NALPE-xCvTt1EQYl710qE=" alt="Blobfish">
+    </div>
+    <div class="image fish">
+      <img src="https://media.istockphoto.com/id/1088633966/photo/giant-gourami-aquarium-fish-in-blue-fish-tank-close-up.jpg?s=612x612&w=0&k=20&c=REDpW9c2npt0GiW6QhWeSXGlNJSOKneupwURd0UewaM=" alt="Blobfish">
+    </div>
+  </div>
+  <p class="detail">The Blobfish is a deep-sea fish famous for its gelatinous appearance. It lives at extreme depths and looks very different underwater...</p>
+
+  <div id="lightbox" class="lightbox">
+  <span class="close">&times;</span>
+  <img class="lightbox-img" src="" alt="Expanded View">
+</div>
+
+<script src="js/Image.js"></script>
+
+</body>
+</html>

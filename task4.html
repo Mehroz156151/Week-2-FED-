@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task 4 - Interactive Quiz Card</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .flashcard {
+      max-width: 500px;
+      margin: 60px auto 40px; /* top margin so it doesn't overlap back button */
+      perspective: 1000px;
+    }
+
+    .flashcard-inner {
+      position: relative;
+      border-radius: 12px;
+      background: rgba(0, 242, 254, 0.05);
+      box-shadow: 0 0 20px rgba(0, 242, 254, 0.3);
+      text-align: center;
+      transition: transform 0.8s;
+      transform-style: preserve-3d;
+      padding: 20px;
+    }
+
+    .flashcard.flip .flashcard-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flashcard-front,
+    .flashcard-back {
+      backface-visibility: hidden;
+      width: 100%;
+    }
+
+    .flashcard-front h2 {
+      margin-bottom: 15px;
+      color: #00f2fe;
+      text-shadow: 0 0 12px #00f2fe;
+    }
+
+    .options {
+      text-align: left;
+      margin-top: 15px;
+    }
+
+    /* Remove extra button spacing */
+    .flashcard-front button {
+      margin: 10px 5px 0 5px;
+    }
+
+    /* Back side centered */
+    .flashcard-back {
+      transform: rotateY(180deg);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 150px;
+      font-size: 1.3em;
+      font-weight: bold;
+      color: #00ffaa;
+      text-shadow: 0 0 12px #00ffaa;
+      opacity: 0;             /* hidden until flip ends */
+      transition: opacity 0.4s;
+    }
+
+    .flashcard.show-back .flashcard-back {
+      opacity: 1;
+    }
+
+    /* Show Answer button opacity */
+    #showBtn {
+      opacity: 0.5;
+      transition: opacity 0.3s;
+    }
+    #showBtn.enabled {
+      opacity: 1;
+    }
+
+    /* 🔹 Custom radio buttons */
+    .options label {
+      display: flex;
+      align-items: center;
+      margin: 8px 0;
+      cursor: pointer;
+      font-size: 1em;
+      color: #e0f7fa;
+      text-shadow: 0 0 5px #00f2fe;
+    }
+
+    .options input[type="radio"] {
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border: 2px solid #00f2fe;
+      border-radius: 50%;
+      margin-right: 10px;
+      position: relative;
+      outline: none;
+      cursor: pointer;
+      transition: 0.3s;
+      background: transparent;
+    }
+
+    .options input[type="radio"]:checked {
+      border-color: #00ffaa;
+      background: radial-gradient(circle, #00ffaa 40%, transparent 41%);
+      box-shadow: 0 0 6px #00ffaa;
+    }
+
+    .options input[type="radio"]:hover {
+      box-shadow: 0 0 8px #00f2fe;
+    }
+
+    /* 🔹 Back button top-left */
+    .back-btn {
+      position: fixed;
+      top: 15px;
+      left: 15px;
+      background: rgba(0, 242, 254, 0.1);
+      border: 1px solid #00f2fe;
+      color: #00f2fe;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      text-shadow: 0 0 5px #00f2fe;
+      transition: 0.3s;
+    }
+    .back-btn:hover {
+      background: rgba(0, 242, 254, 0.2);
+      box-shadow: 0 0 10px #00f2fe;
+    }
+  </style>
+</head>
+<body>
+  <!-- Back button top left -->
+  <a href="mywork.html"><button class="back-btn">⟵ Back</button></a>
+
+  <h1>Task 4: Interactive Quiz Card</h1>
+
+  <div id="quiz-container"></div>
+
+  <script>
+    const questions = [
+      {
+        q: "What does HTML stand for?",
+        options: ["HyperText Makeup Language", "HyperText Markup Language", "Home Tool Markup Language", "HighText Markdown Language"],
+        answer: 1
+      },
+      {
+        q: "Which tag is used to create a hyperlink in HTML?",
+        options: ["&lt;a&gt;", "&lt;link&gt;", "&lt;href&gt;", "&lt;hyper&gt;"],
+        answer: 0
+      },
+      {
+        q: "What does CSS stand for?",
+        options: ["Creative Style Sheets", "Cascading Style Sheets", "Computer Style Syntax", "Colorful Style Sheets"],
+        answer: 1
+      },
+      {
+        q: "Which HTML element is used to display an image?",
+        options: ["&lt;img&gt;", "&lt;image&gt;", "&lt;src&gt;", "&lt;pic&gt;"],
+        answer: 0
+      },
+      {
+        q: "Which property in CSS changes the text color?",
+        options: ["font-color", "text-style", "color", "background-color"],
+        answer: 2
+      }
+    ];
+
+    let currentQ = 0;
+
+    function loadQuestion() {
+      if (currentQ >= questions.length) {
+        document.getElementById("quiz-container").innerHTML =
+          "<div class='flashcard'><h2>🎉 Quiz Completed!</h2></div>";
+        return;
+      }
+
+      const q = questions[currentQ];
+      document.getElementById("quiz-container").innerHTML = `
+        <div class="flashcard" id="flashcard">
+          <div class="flashcard-inner">
+            <div class="flashcard-front">
+              <h2>Q${currentQ + 1}: ${q.q}</h2>
+              <div class="options">
+                ${q.options.map((opt, i) => `
+                  <label>
+                    <input type="radio" name="option" value="${i}"> ${opt}
+                  </label>
+                `).join("")}
+              </div>
+              <button onclick="submitAnswer()">Submit</button>
+              <button id="showBtn" onclick="showAnswer()">Show Answer</button>
+            </div>
+            <div class="flashcard-back">
+              ✅ Correct Answer: ${q.options[q.answer]}
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("showBtn").disabled = true;
+    }
+
+    function submitAnswer() {
+      const selected = document.querySelector('input[name="option"]:checked');
+      if (!selected) {
+        alert("Please select an option!");
+        return;
+      }
+      const showBtn = document.getElementById("showBtn");
+      showBtn.disabled = false;
+      showBtn.classList.add("enabled");
+    }
+
+    function showAnswer() {
+      const card = document.getElementById("flashcard");
+      card.classList.add("flip");
+
+      // wait until flip ends (0.8s), then reveal text
+      setTimeout(() => {
+        card.classList.add("show-back");
+      }, 800);
+
+      setTimeout(() => {
+        currentQ++;
+        loadQuestion();
+      }, 2500);
+    }
+
+    loadQuestion();
+  </script>
+</body>
+</html>

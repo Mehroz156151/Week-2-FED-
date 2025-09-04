@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task 6 - Complete Form Validation</title>
+  <style>
+    /* ===== Page Setup ===== */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      color: #fff;
+      position: relative;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 2.4em;
+      color: #00f2fe;
+      text-shadow: 0 0 15px #00f2fe, 0 0 25px #00ffaa;
+      letter-spacing: 2px;
+    }
+
+    /* ===== Back Button ===== */
+    .back-btn {
+      position: fixed;
+      top: 15px;
+      left: 15px;
+      background: rgba(0, 242, 254, 0.1);
+      border: 1px solid #00f2fe;
+      color: #00f2fe;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      text-shadow: 0 0 5px #00f2fe;
+      transition: 0.3s;
+    }
+    .back-btn:hover {
+      background: rgba(0, 242, 254, 0.2);
+      box-shadow: 0 0 10px #00f2fe;
+    }
+
+    /* ===== Form Styling ===== */
+    form {
+      max-width: 420px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 0 25px rgba(0, 242, 254, 0.3);
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      animation: fadeIn 1.2s ease;
+    }
+
+    input, textarea {
+      padding: 12px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 2px solid #00f2fe;
+      background: rgba(0, 0, 0, 0.6);
+      color: #fff;
+      transition: 0.3s;
+    }
+
+    input:focus, textarea:focus {
+      border-color: #00ffaa;
+      box-shadow: 0 0 12px #00ffaa;
+      outline: none;
+    }
+
+    textarea {
+      resize: none;
+      min-height: 80px;
+    }
+
+    /* ===== Buttons ===== */
+    button {
+      padding: 12px;
+      font-size: 16px;
+      border: none;
+      border-radius: 30px;
+      background: linear-gradient(90deg, #00f2fe, #00ffaa);
+      color: #000;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 242, 254, 0.4);
+    }
+
+    button:hover {
+      transform: translateY(-3px) scale(1.05);
+      background: linear-gradient(90deg, #00ffaa, #00f2fe);
+      box-shadow: 0 6px 20px rgba(0, 242, 254, 0.6);
+    }
+
+    /* ===== Error Messages ===== */
+    .error-message {
+      color: #ff4d4d;
+      font-size: 14px;
+      font-weight: bold;
+      display: none;
+      text-shadow: 0 0 8px rgba(255, 77, 77, 0.6);
+    }
+
+    /* ===== Animation ===== */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Back Button -->
+  <a href="mywork.html"><button class="back-btn">← Back</button></a>
+
+  <div>
+    <h1>Complete Form with Validation</h1>
+    <form id="mainForm">
+      <!-- Name -->
+      <input type="text" id="nameInput" placeholder="Enter your name">
+      <span class="error-message" id="nameError">Name must be at least 3 characters.</span>
+
+      <!-- Email -->
+      <input type="email" id="emailInput" placeholder="Enter your email">
+      <span class="error-message" id="emailError">Please enter a valid email.</span>
+
+      <!-- Password -->
+      <input type="password" id="passwordInput" placeholder="Enter your password">
+      <span class="error-message" id="passwordError">Password must be at least 6 characters.</span>
+
+      <!-- Confirm Password -->
+      <input type="password" id="confirmPasswordInput" placeholder="Confirm your password">
+      <span class="error-message" id="confirmPasswordError">Passwords do not match.</span>
+
+      <!-- Message -->
+      <textarea id="messageInput" placeholder="Enter your message"></textarea>
+      <span class="error-message" id="messageError">Message cannot be empty.</span>
+
+      <!-- Submit -->
+      <button type="submit">Submit</button>
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById('mainForm');
+    const nameInput = document.getElementById('nameInput');
+    const emailInput = document.getElementById('emailInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const confirmPasswordInput = document.getElementById('confirmPasswordInput');
+    const messageInput = document.getElementById('messageInput');
+
+    const nameError = document.getElementById('nameError');
+    const emailError = document.getElementById('emailError');
+    const passwordError = document.getElementById('passwordError');
+    const confirmPasswordError = document.getElementById('confirmPasswordError');
+    const messageError = document.getElementById('messageError');
+
+    const emailPattern = /^[^ ]+@[^ ]+\.[a-z]{2,3}$/;
+
+    form.addEventListener('submit', (e) => {
+      let valid = true;
+
+      if (nameInput.value.trim().length < 3) {
+        valid = false; nameError.style.display = 'block'; nameInput.classList.add('error');
+      } else { nameError.style.display = 'none'; nameInput.classList.remove('error'); }
+
+      if (!emailPattern.test(emailInput.value.trim())) {
+        valid = false; emailError.style.display = 'block'; emailInput.classList.add('error');
+      } else { emailError.style.display = 'none'; emailInput.classList.remove('error'); }
+
+      if (passwordInput.value.length < 6) {
+        valid = false; passwordError.style.display = 'block'; passwordInput.classList.add('error');
+      } else { passwordError.style.display = 'none'; passwordInput.classList.remove('error'); }
+
+      if (confirmPasswordInput.value !== passwordInput.value || confirmPasswordInput.value === '') {
+        valid = false; confirmPasswordError.style.display = 'block'; confirmPasswordInput.classList.add('error');
+      } else { confirmPasswordError.style.display = 'none'; confirmPasswordInput.classList.remove('error'); }
+
+      if (messageInput.value.trim() === '') {
+        valid = false; messageError.style.display = 'block'; messageInput.classList.add('error');
+      } else { messageError.style.display = 'none'; messageInput.classList.remove('error'); }
+
+      if (!valid) {
+        e.preventDefault();
+      } else {
+        e.preventDefault(); // remove this to allow actual submission
+        alert("Form submitted successfully!");
+        form.reset();
+      }
+    });
+
+    [nameInput, emailInput, passwordInput, confirmPasswordInput, messageInput].forEach(input => {
+      input.addEventListener('input', () => {
+        input.classList.remove('error');
+        switch(input.id) {
+          case 'nameInput': nameError.style.display = 'none'; break;
+          case 'emailInput': emailError.style.display = 'none'; break;
+          case 'passwordInput': passwordError.style.display = 'none'; break;
+          case 'confirmPasswordInput': confirmPasswordError.style.display = 'none'; break;
+          case 'messageInput': messageError.style.display = 'none'; break;
+        }
+      });
+    });
+  </script>
+</body>
+</html>
